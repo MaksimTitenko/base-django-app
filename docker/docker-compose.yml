@@ -1,0 +1,51 @@
+version: "3.3"
+services:
+  back:
+    command: "python manage.py runserver 0.0.0.0:8000"
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: &img back
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ..:/opt/project
+    depends_on:
+      - redis
+
+  celery_worker:
+    command: bash -c "rm -rf ./celery_beat.pid && celery -A cloudli worker -l info --pidfile=./celery_beat.pid"
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: *img
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ..:/opt/project
+    depends_on:
+      - redis
+
+  celery_beat:
+    command: bash -c "rm -rf ./celery_beat.pid && celery -A cloudli beat -l info --pidfile=./celery_beat.pid"
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: *img
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ..:/opt/project
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:8-alpine
+    restart: always
+    ports:
+      - "6379:6379"

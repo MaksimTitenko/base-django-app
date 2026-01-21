@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Cloudli Questions</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --bg-accent: #f9e2cf;
+        --ink: #1f1f1a;
+        --ink-soft: #4b463f;
+        --card: #ffffff;
+        --accent: #e16b4f;
+        --accent-soft: #f1b39f;
+        --shadow: 0 20px 60px rgba(31, 31, 26, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Space Grotesk", sans-serif;
+        color: var(--ink);
+        background: radial-gradient(
+            1200px 800px at 15% 10%,
+            #fff7ef 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 600px at 85% 15%,
+            var(--bg-accent) 0%,
+            transparent 55%
+          ),
+          var(--bg);
+        min-height: 100vh;
+      }
+
+      .page {
+        padding: 48px 20px 64px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        align-items: center;
+        margin-bottom: 32px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.4rem, 2.5vw + 1.6rem, 3.4rem);
+        margin: 0 0 8px;
+        letter-spacing: -0.02em;
+      }
+
+      .hero p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 1.05rem;
+        line-height: 1.5;
+      }
+
+      .hero .meta {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 0.5s ease both;
+      }
+
+      .card::after {
+        content: "";
+        position: absolute;
+        inset: auto -20% -60% -20%;
+        height: 120px;
+        background: linear-gradient(120deg, var(--accent-soft), transparent);
+        opacity: 0.4;
+      }
+
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 1.25rem;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(225, 107, 79, 0.12);
+        color: var(--ink);
+        font-size: 0.9rem;
+        margin-top: 12px;
+      }
+
+      .status span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: inline-block;
+      }
+
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      label {
+        font-size: 0.95rem;
+        color: var(--ink-soft);
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid #e6ded3;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        background: #fffdf9;
+      }
+
+      button {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 16px;
+        background: var(--accent);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 12px 30px rgba(225, 107, 79, 0.3);
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+      }
+
+      .list {
+        display: grid;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .item {
+        border-radius: 14px;
+        background: #fff8f2;
+        padding: 12px 14px;
+        border: 1px solid #f0dacd;
+        animation: rise 0.4s ease both;
+      }
+
+      .item h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+
+      .item p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+
+      .link {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+      const { useEffect, useMemo, useState } = React;
+
+      const API_BASE = "/api";
+
+      const getCookie = (name) => {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) {
+          return parts.pop().split(";").shift();
+        }
+        return "";
+      };
+
+      const App = () => {
+        const [questions, setQuestions] = useState([]);
+        const [choices, setChoices] = useState([]);
+        const [status, setStatus] = useState("Loading...");
+        const [questionForm, setQuestionForm] = useState({
+          title: "",
+          description: "",
+        });
+        const [choiceForm, setChoiceForm] = useState({
+          question: "",
+          name: "",
+          notes: "",
+        });
+
+        const refresh = async () => {
+          try {
+            const [qRes, cRes] = await Promise.all([
+              fetch(`${API_BASE}/questions/`, { credentials: "include" }),
+              fetch(`${API_BASE}/choices/`, { credentials: "include" }),
+            ]);
+
+            if (!qRes.ok || !cRes.ok) {
+              setStatus("Login required to access API.");
+              return;
+            }
+
+            const qData = await qRes.json();
+            const cData = await cRes.json();
+            setQuestions(qData);
+            setChoices(cData);
+            setStatus(`Loaded ${qData.length} questions.`);
+          } catch (error) {
+            setStatus("API is unreachable.");
+          }
+        };
+
+        useEffect(() => {
+          refresh();
+        }, []);
+
+        const handleQuestionSubmit = async (event) => {
+          event.preventDefault();
+          try {
+            const response = await fetch(`${API_BASE}/questions/`, {
+              method: "POST",
+              credentials: "include",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie("csrftoken"),
+              },
+              body: JSON.stringify(questionForm),
+            });
+
+            if (!response.ok) {
+              setStatus("Question create failed.");
+              return;
+            }
+
+            setQuestionForm({ title: "", description: "" });
+            refresh();
+          } catch (error) {
+            setStatus("Question create failed.");
+          }
+        };
+
+        const handleChoiceSubmit = async (event) => {
+          event.preventDefault();
+          if (!choiceForm.question) {
+            setStatus("Pick a question for the choice.");
+            return;
+          }
+          try {
+            const response = await fetch(`${API_BASE}/choices/`, {
+              method: "POST",
+              credentials: "include",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie("csrftoken"),
+              },
+              body: JSON.stringify(choiceForm),
+            });
+
+            if (!response.ok) {
+              setStatus("Choice create failed.");
+              return;
+            }
+
+            setChoiceForm({ question: "", name: "", notes: "" });
+            refresh();
+          } catch (error) {
+            setStatus("Choice create failed.");
+          }
+        };
+
+        const choiceMap = useMemo(() => {
+          return choices.reduce((acc, choice) => {
+            const key = String(choice.question);
+            acc[key] = acc[key] ? acc[key] + 1 : 1;
+            return acc;
+          }, {});
+        }, [choices]);
+
+        return (
+          <div className="page">
+            <section className="hero">
+              <div>
+                <h1>Cloudli Questions</h1>
+                <p>
+                  A tiny React console that speaks to your Django REST API.
+                </p>
+                <div className="status">
+                  <span></span>
+                  {status}
+                </div>
+              </div>
+              <div className="meta">
+                <div>API: /api/questions/ + /api/choices/</div>
+                <div>
+                  Auth: <a className="link" href="/api-auth/login/?next=/">login</a>
+                </div>
+              </div>
+            </section>
+
+            <section className="grid">
+              <div className="card">
+                <h2>Create a Question</h2>
+                <form className="stack" onSubmit={handleQuestionSubmit}>
+                  <label>
+                    Title
+                    <input
+                      required
+                      value={questionForm.title}
+                      onChange={(event) =>
+                        setQuestionForm({
+                          ...questionForm,
+                          title: event.target.value,
+                        })
+                      }
+                      placeholder="What is your next move?"
+                    />
+                  </label>
+                  <label>
+                    Description
+                    <textarea
+                      rows="3"
+                      value={questionForm.description}
+                      onChange={(event) =>
+                        setQuestionForm({
+                          ...questionForm,
+                          description: event.target.value,
+                        })
+                      }
+                      placeholder="Give it a little context."
+                    />
+                  </label>
+                  <button type="submit">Create question</button>
+                </form>
+              </div>
+
+              <div className="card">
+                <h2>Add a Choice</h2>
+                <form className="stack" onSubmit={handleChoiceSubmit}>
+                  <label>
+                    Question
+                    <select
+                      value={choiceForm.question}
+                      onChange={(event) =>
+                        setChoiceForm({
+                          ...choiceForm,
+                          question: event.target.value,
+                        })
+                      }
+                    >
+                      <option value="">Select a question</option>
+                      {questions.map((question) => (
+                        <option key={question.id} value={question.id}>
+                          {question.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Name
+                    <input
+                      required
+                      value={choiceForm.name}
+                      onChange={(event) =>
+                        setChoiceForm({
+                          ...choiceForm,
+                          name: event.target.value,
+                        })
+                      }
+                      placeholder="Option A"
+                    />
+                  </label>
+                  <label>
+                    Notes
+                    <textarea
+                      rows="2"
+                      value={choiceForm.notes}
+                      onChange={(event) =>
+                        setChoiceForm({
+                          ...choiceForm,
+                          notes: event.target.value,
+                        })
+                      }
+                      placeholder="Optional detail"
+                    />
+                  </label>
+                  <button type="submit">Create choice</button>
+                </form>
+              </div>
+
+              <div className="card">
+                <h2>Latest Questions</h2>
+                <div className="list">
+                  {questions.length === 0 ? (
+                    <div className="item">
+                      <h3>No questions yet</h3>
+                      <p>Create one to get started.</p>
+                    </div>
+                  ) : (
+                    questions.map((question) => (
+                      <div className="item" key={question.id}>
+                        <h3>{question.title}</h3>
+                        <p>{question.description || "No description."}</p>
+                        <p>
+                          Choices: {choiceMap[String(question.id)] || 0}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <div className="actions">
+                  <button type="button" onClick={refresh}>
+                    Refresh
+                  </button>
+                  <a className="link" href="/admin/">
+                    Admin
+                  </a>
+                </div>
+              </div>
+            </section>
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>

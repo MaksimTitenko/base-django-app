@@ -1,0 +1,144 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudli-env
+data:
+  DEBUG: "False"
+  ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0"
+  DATABASE_URL: "sqlite:///db.sqlite3"
+  LANGUAGE_CODE: "en-us"
+  TIME_ZONE: "UTC"
+  CELERY_BROKER_URL: redis://cloudli-redis:6379/0
+  CELERY_RESULT_BACKEND: redis://cloudli-redis:6379/1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudli-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloudli-web
+  template:
+    metadata:
+      labels:
+        app: cloudli-web
+    spec:
+      containers:
+        - name: web
+          image: back:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "/opt/project/docker-entrypoint.sh", "web"]
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: cloudli-env
+          volumeMounts:
+            - name: media
+              mountPath: /opt/project/media
+            - name: static
+              mountPath: /opt/project/static
+      volumes:
+        - name: media
+          emptyDir: {}
+        - name: static
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudli-web
+spec:
+  selector:
+    app: cloudli-web
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudli-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloudli-redis
+  template:
+    metadata:
+      labels:
+        app: cloudli-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:8-alpine
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+      volumes:
+        - name: redis-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudli-redis
+spec:
+  selector:
+    app: cloudli-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudli-celery-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloudli-celery-worker
+  template:
+    metadata:
+      labels:
+        app: cloudli-celery-worker
+    spec:
+      containers:
+        - name: celery-worker
+          image: back:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "/opt/project/docker-entrypoint.sh", "celery-worker"]
+          envFrom:
+            - configMapRef:
+                name: cloudli-env
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudli-celery-beat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloudli-celery-beat
+  template:
+    metadata:
+      labels:
+        app: cloudli-celery-beat
+    spec:
+      containers:
+        - name: celery-beat
+          image: back:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "/opt/project/docker-entrypoint.sh", "celery-beat"]
+          envFrom:
+            - configMapRef:
+                name: cloudli-env
